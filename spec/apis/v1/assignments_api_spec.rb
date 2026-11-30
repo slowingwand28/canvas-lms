@@ -2609,6 +2609,17 @@ describe AssignmentsApiController, type: :request do
   end
 
   describe "POST /courses/:course_id/assignments (#create)" do
+    it "returns fractional estimated duration seconds after reloading" do
+      json = api_create_assignment_in_course(@course, { name: "Timed assignment", estimated_duration_attributes: { minutes: "3.14159265" } })
+      assignment = Assignment.find(json["id"])
+      expect(assignment.estimated_duration.reload.duration.to_f).to eq 188.495559
+
+      route = { controller: "assignments_api", action: "show", format: "json", course_id: @course.id.to_s, id: assignment.to_param }
+      url = "/api/v1/courses/#{@course.id}/assignments/#{assignment.id}"
+      json = api_call(:get, url, route)
+      expect(json["estimated_duration"]["duration"]).to eq 188.495559
+    end
+
     it "persists, updates, and clears estimated duration in a standard course" do
       json = api_create_assignment_in_course(@course, { name: "Timed assignment", estimated_duration_attributes: { minutes: 5 } })
       assignment = Assignment.find(json["id"])

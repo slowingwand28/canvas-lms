@@ -1508,7 +1508,7 @@ EditView.prototype.toJSON = function () {
   const durationMatch = typeof duration === 'string' ? duration.match(/^PT(?:(\d+)H)?(?:(\d+)M)?$/) : null
   const durationMinutes =
     typeof duration === 'number' && Number.isFinite(duration)
-      ? duration / 60
+      ? round(duration / 60, 8)
       : durationMatch
         ? Number(durationMatch[1] || 0) * 60 + Number(durationMatch[2] || 0)
         : null
