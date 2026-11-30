@@ -21,6 +21,14 @@
 module AssignmentsHelper
   include GradeDisplay
 
+  def assignment_estimated_time(assignment)
+    seconds = assignment.estimated_duration&.duration&.to_f
+    return if seconds.nil? || seconds <= 0
+
+    minutes = round_if_whole(seconds / 60)
+    t({ one: "%{minutes} minute", other: "%{minutes} minutes" }, count: minutes, minutes: n(minutes))
+  end
+
   def completed_link_options
     {
       title: I18n.t("tooltips.finished", "finished")

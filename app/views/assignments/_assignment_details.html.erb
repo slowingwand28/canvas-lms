@@ -63,5 +63,11 @@
     <span class="value"><%= render_score(@assignment.points_possible) || 0 %></span>
   </li>
 
+  <% if (estimated_time = assignment_estimated_time(@assignment)) %>
+    <li>
+      <span class="title"><%= t("Estimated Time") %></span>
+      <span class="value"><%= estimated_time %></span>
+    </li>
+  <% end %>
   <%= render :partial => "shared/available_dates", :locals => {:association => @assignment} %>
 </ul>

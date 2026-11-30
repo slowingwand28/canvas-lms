@@ -466,6 +466,17 @@ describe('EditView', () => {
     expect(view.getFormData().estimated_duration_attributes).toEqual({minutes: 90})
   })
 
+  it('rehydrates API duration seconds and retains the id when edited or cleared', () => {
+    const view = editView({estimated_duration: {id: 12, duration: 5400}})
+    const input = view.$el.find('#assignment_estimated_duration_value')
+    expect(input.val()).toBe('90')
+
+    input.val('45')
+    expect(view.getFormData().estimated_duration_attributes).toEqual({id: 12, minutes: 45})
+    input.val('')
+    expect(view.getFormData().estimated_duration_attributes).toEqual({id: 12, _destroy: true})
+  })
+
   it('marks an existing estimated duration for destruction when cleared', () => {
     const view = editView({estimated_duration: {id: 12, duration: 'PT30M'}})
     view.$el.find('#assignment_estimated_duration_value').val('')

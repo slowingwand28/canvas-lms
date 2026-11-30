@@ -63,6 +63,12 @@
       <span class='value'><%= @assignment.allowed_attempts + (@current_user_submission&.extra_attempts || 0) %></span>
     </li>
   <% end %>
+  <% if (estimated_time = assignment_estimated_time(@assignment)) %>
+    <li>
+      <span class="title"><%= t("Estimated Time") %></span>
+      <span class="value"><%= estimated_time %></span>
+    </li>
+  <% end %>
   <%= render :partial => "shared/available_dates", :locals => {:association => @assignment} %>
   <div class="clear"></div>
 </ul>

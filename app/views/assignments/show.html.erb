@@ -192,6 +192,12 @@
           </div>
         </div>
         <%end%>
+        <% if (estimated_time = assignment_estimated_time(@assignment)) %>
+          <div class="control-group">
+            <div class="control-label"><%= t("Estimated Time") %></div>
+            <div class="controls"><span class="value"><%= estimated_time %></span></div>
+          </div>
+        <% end %>
         <div class="control-group">
           <div class="control-label"><%= t :submitting, 'Submitting' %></div>
           <div class="controls">

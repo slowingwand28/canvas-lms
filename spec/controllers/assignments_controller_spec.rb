@@ -681,6 +681,56 @@ describe AssignmentsController do
   end
 
   describe "GET 'show'" do
+    context "legacy estimated time" do
+      render_views
+
+      before do
+        @course.disable_feature!(:assignments_2_student)
+        @course.disable_feature!(:assignment_enhancements_teacher_view)
+        @assignment.update!(workflow_state: "published")
+      end
+
+      %i[teacher student].each do |role|
+        it "shows the estimate to the #{role} and omits it when absent" do
+          user_session(instance_variable_get("@#{role}"))
+          @assignment.create_estimated_duration!(duration: 90.minutes)
+
+          get :show, params: { course_id: @course.id, id: @assignment.id }
+          expect(response.body).to include("Estimated Time", "90 minutes")
+
+          @assignment.estimated_duration.destroy!
+          get :show, params: { course_id: @course.id, id: @assignment.id }
+          expect(response.body).not_to include("Estimated Time")
+        end
+      end
+
+      it "shows the estimate on the locked assignment details" do
+        user_session(@student)
+        @assignment.update!(unlock_at: 1.week.from_now)
+        @assignment.create_estimated_duration!(duration: 90.minutes)
+
+        get :show, params: { course_id: @course.id, id: @assignment.id }
+        expect(assigns[:show_locked_page]).to be_truthy
+        expect(response.body).to include("Estimated Time", "90 minutes")
+      end
+
+      it "uses the singular for one minute" do
+        user_session(@teacher)
+        @assignment.create_estimated_duration!(duration: 1.minute)
+
+        get :show, params: { course_id: @course.id, id: @assignment.id }
+        expect(response.body).to include("1 minute</span>")
+      end
+
+      it "omits a nonpositive estimate" do
+        user_session(@teacher)
+        @assignment.create_estimated_duration!(duration: 0)
+
+        get :show, params: { course_id: @course.id, id: @assignment.id }
+        expect(response.body).not_to include("Estimated Time")
+      end
+    end
+
     it "sets correct breadcrumb with assignment title for old assignments (non-enhancement)" do
       user_session(@student)
       get :show, params: { course_id: @course.id, id: @assignment.id }

@@ -1505,10 +1505,13 @@ EditView.prototype.afterRender = function () {
 EditView.prototype.toJSON = function () {
   const data = this.assignment.toView()
   const duration = this.assignment.get('estimated_duration')?.duration
-  const durationMatch = duration?.match(/^PT(?:(\d+)H)?(?:(\d+)M)?$/)
-  const durationMinutes = durationMatch
-    ? Number(durationMatch[1] || 0) * 60 + Number(durationMatch[2] || 0)
-    : null
+  const durationMatch = typeof duration === 'string' ? duration.match(/^PT(?:(\d+)H)?(?:(\d+)M)?$/) : null
+  const durationMinutes =
+    typeof duration === 'number' && Number.isFinite(duration)
+      ? duration / 60
+      : durationMatch
+        ? Number(durationMatch[1] || 0) * 60 + Number(durationMatch[2] || 0)
+        : null
 
   return Object.assign(data, {
     estimatedDurationValue: durationMinutes || '',
